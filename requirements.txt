@@ -1,0 +1,31 @@
+# Django Framework
+Django>=5.2
+
+# PostgreSQL Driver
+psycopg2-binary>=2.9
+
+# Environment variables
+python-dotenv>=1.0
+
+# Production WSGI Server
+gunicorn
+
+# Django REST Framework (for API)
+djangorestframework>=3.14
+
+# Authentication
+
+# CORS Headers (for frontend integration)
+django-cors-headers>=4.3
+
+# Multi-tenancy (PostgreSQL schemas)
+django-tenants>=3.6
+
+# Field-level encryption (compatible con Django 5.x)
+django-encrypted-model-fields>=0.6
+
+
+
+# PDF generation
+
+

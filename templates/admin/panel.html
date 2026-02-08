@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Panel de Administración - {{ request.tenant.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header Section -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b-2 border-[#e8e8e8] pb-6">
+        <div>
+            <h1 class="text-3xl font-black uppercase tracking-tighter text-[#e8e8e8] mb-1">
+                Panel de Administración
+            </h1>
+            <p class="text-[#f5c518] font-bold tracking-widest text-xs uppercase bg-[#16213e] inline-block px-2 py-1 border border-[#f5c518]">
+                {{ request.tenant.name }}
+            </p>
+        </div>
+        <a href="/" class="group bg-[#0f3460] text-[#e8e8e8] px-4 py-2 font-bold border-2 border-[#e8e8e8] shadow-[4px_4px_0px_0px_rgba(232,232,232,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all flex items-center gap-2 uppercase tracking-wider text-xs">
+            <span>⬅</span> Volver al Inicio
+        </a>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Users Stat -->
+        <div class="bg-[#16213e] border-2 border-[#e8e8e8] p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 transition-transform group">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h3 class="text-[#a0a0b0] font-bold text-xs uppercase tracking-widest mb-1">Usuarios Totales</h3>
+                    <p class="text-4xl font-black text-[#e8e8e8] group-hover:text-[#3b82f6] transition-colors">
+                        {{ total_usuarios|default:"0" }}
+                    </p>
+                </div>
+                <div class="bg-[#0f3460] p-2 border-2 border-[#e8e8e8] group-hover:border-[#3b82f6] transition-colors shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                    <span class="text-2xl">👥</span>
+                </div>
+            </div>
+            <p class="text-[10px] text-[#a0a0b0] font-bold uppercase tracking-wider border-l-2 border-[#3b82f6] pl-2">
+                Registrados en la organización
+            </p>
+        </div>
+
+        <!-- Resources Stat -->
+        <div class="bg-[#16213e] border-2 border-[#e8e8e8] p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 transition-transform group">
+             <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h3 class="text-[#a0a0b0] font-bold text-xs uppercase tracking-widest mb-1">Recursos Activos</h3>
+                    <p class="text-4xl font-black text-[#e8e8e8] group-hover:text-[#00d4aa] transition-colors">
+                        {{ total_recursos|default:"0" }}
+                    </p>
+                </div>
+                <div class="bg-[#0f3460] p-2 border-2 border-[#e8e8e8] group-hover:border-[#00d4aa] transition-colors shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                    <span class="text-2xl">📦</span>
+                </div>
+            </div>
+            <p class="text-[10px] text-[#a0a0b0] font-bold uppercase tracking-wider border-l-2 border-[#00d4aa] pl-2">
+                En uso actualmente
+            </p>
+        </div>
+
+        <!-- Activity Stat -->
+        <div class="bg-[#16213e] border-2 border-[#e8e8e8] p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 transition-transform group">
+             <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h3 class="text-[#a0a0b0] font-bold text-xs uppercase tracking-widest mb-1">Actividad Reciente</h3>
+                    <p class="text-4xl font-black text-[#e8e8e8] group-hover:text-[#f5c518] transition-colors">
+                        {{ actividad_mensual|default:"0" }}
+                    </p>
+                </div>
+                <div class="bg-[#0f3460] p-2 border-2 border-[#e8e8e8] group-hover:border-[#f5c518] transition-colors shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                    <span class="text-2xl">📈</span>
+                </div>
+            </div>
+            <p class="text-[10px] text-[#a0a0b0] font-bold uppercase tracking-wider border-l-2 border-[#f5c518] pl-2">
+                Operaciones este mes
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Content Tabs -->
+    <div class="space-y-6">
+        <!-- Tab Navigation -->
+        <div class="flex border-b-2 border-[#e8e8e8] gap-1 overflow-x-auto">
+            <button class="tab-btn px-6 py-3 font-bold uppercase tracking-wider text-sm border-t-2 border-x-2 border-[#e8e8e8] bg-[#f5c518] text-black shadow-[-4px_-4px_0px_0px_rgba(0,0,0,0.2)] mb-[-2px] z-10" 
+                    data-tab="users" onclick="switchTab('users', this)">
+                Usuarios
+            </button>
+            <button class="tab-btn px-6 py-3 font-bold uppercase tracking-wider text-sm border-t-2 border-x-2 border-transparent text-[#a0a0b0] hover:text-[#e8e8e8] mb-[-2px]" 
+                    data-tab="settings" onclick="switchTab('settings', this)">
+                Configuración
+            </button>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="tab-users" class="tab-content block bg-[#16213e] border-2 border-[#e8e8e8] p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-black uppercase tracking-widest text-[#e8e8e8] border-l-4 border-[#f5c518] pl-3">
+                    Gestión de Usuarios
+                </h3>
+                {% if perms.auth.add_user %}
+                <button class="bg-[#f5c518] text-black font-black uppercase tracking-widest px-4 py-2 border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all text-xs flex items-center gap-2">
+                    <span>➕</span> Nuevo Usuario
+                </button>
+                {% endif %}
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-[#1a1a2e] text-[#a0a0b0] border-b-2 border-[#e8e8e8]">
+                        <tr>
+                            <th class="p-4 uppercase font-bold text-xs tracking-wider border-r border-[#e8e8e8]/10">Usuario</th>
+                            <th class="p-4 uppercase font-bold text-xs tracking-wider border-r border-[#e8e8e8]/10">Email</th>
+                            <th class="p-4 uppercase font-bold text-xs tracking-wider border-r border-[#e8e8e8]/10 text-center">Rol</th>
+                            <th class="p-4 uppercase font-bold text-xs tracking-wider border-r border-[#e8e8e8]/10 text-center">Estado</th>
+                            <th class="p-4 uppercase font-bold text-xs tracking-wider text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#e8e8e8]/20 text-[#e8e8e8]">
+                        {% for usuario in usuarios %}
+                        <tr class="hover:bg-[#0f3460] transition-colors group">
+                            <td class="p-4 border-r border-[#e8e8e8]/10">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 bg-[#0f3460] border-2 border-[#e8e8e8] flex items-center justify-center font-black text-xs">
+                                        {{ usuario.username|slice:":2"|upper }}
+                                    </div>
+                                    <span class="font-bold tracking-wide">{{ usuario.username }}</span>
+                                </div>
+                            </td>
+                            <td class="p-4 border-r border-[#e8e8e8]/10 font-mono text-sm text-[#a0a0b0]">
+                                {{ usuario.email|default:"-" }}
+                            </td>
+                            <td class="p-4 border-r border-[#e8e8e8]/10 text-center">
+                                {% if usuario.is_superuser %}
+                                    <span class="inline-block bg-[#ff4757] text-white border border-black px-2 py-1 text-[10px] font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">Global Admin</span>
+                                {% elif usuario.is_staff %}
+                                    <span class="inline-block bg-[#f5c518] text-black border border-black px-2 py-1 text-[10px] font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">Staff</span>
+                                {% else %}
+                                    <span class="inline-block bg-[#1a1a2e] text-[#a0a0b0] border border-[#a0a0b0] px-2 py-1 text-[10px] font-black uppercase tracking-wider">Usuario</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-4 border-r border-[#e8e8e8]/10 text-center">
+                                {% if usuario.is_active %}
+                                    <span class="inline-block bg-[#00d4aa] text-black border border-black px-2 py-1 text-[10px] font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">Activo</span>
+                                {% else %}
+                                    <span class="inline-block bg-[#1a1a2e] text-[#ff4757] border border-[#ff4757] px-2 py-1 text-[10px] font-black uppercase tracking-wider">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-4 text-end">
+                                <button class="w-8 h-8 flex items-center justify-center font-bold text-[#e8e8e8] hover:bg-[#f5c518] hover:text-black border-2 border-transparent hover:border-black transition-all">
+                                    ⋮
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="p-8 text-center text-[#a0a0b0]">
+                                <p class="font-bold uppercase tracking-widest text-sm border-2 border-dashed border-[#a0a0b0]/30 p-4 inline-block">
+                                    No hay usuarios para mostrar
+                                </p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="tab-settings" class="tab-content hidden bg-[#16213e] border-2 border-[#e8e8e8] p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+            <h3 class="text-xl font-black uppercase tracking-widest text-[#e8e8e8] border-l-4 border-[#00d4aa] pl-3 mb-6">
+                Configuración de la Organización
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="form-control w-full">
+                    <label class="block mb-2">
+                        <span class="text-[#e8e8e8] font-bold uppercase tracking-wider text-xs">Nombre de la Organización</span>
+                    </label>
+                    <input type="text" value="{{ request.tenant.name }}" class="w-full bg-[#0f3460] text-[#e8e8e8] border-2 border-[#e8e8e8] p-3 font-bold" readonly />
+                </div>
+                
+                <div class="form-control w-full">
+                    <label class="block mb-2">
+                        <span class="text-[#e8e8e8] font-bold uppercase tracking-wider text-xs">Schema ID</span>
+                    </label>
+                    <input type="text" value="{{ request.tenant.schema_name }}" class="w-full bg-[#0f3460] text-[#f5c518] border-2 border-[#e8e8e8] p-3 font-mono font-bold" readonly />
+                </div>
+
+                <div class="form-control w-full">
+                    <label class="block mb-2">
+                        <span class="text-[#e8e8e8] font-bold uppercase tracking-wider text-xs">Dominio Principal</span>
+                    </label>
+                    <div class="flex">
+                        <input type="text" value="{{ request.tenant.domains.first.domain }}" class="w-full bg-[#0f3460] text-[#00d4aa] border-2 border-[#e8e8e8] border-r-0 p-3 font-mono font-bold" readonly />
+                        <button class="bg-[#e8e8e8] text-[#1a1a2e] px-4 font-bold border-2 border-[#e8e8e8] hover:bg-[#f5c518] hover:text-black transition-colors">
+                            📋
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="h-0.5 bg-[#0f3460] border-t-2 border-dashed border-[#e8e8e8]/20 my-8"></div>
+            
+            <div class="bg-[#0f3460] border-2 border-[#3b82f6] p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex items-start gap-4">
+                <span class="text-2xl">ℹ️</span>
+                <div>
+                    <h3 class="text-[#3b82f6] font-black uppercase tracking-wider mb-1">Información del Tenant</h3>
+                    <div class="text-[#a0a0b0] text-sm font-medium leading-relaxed">
+                        Esta organización opera en un entorno aislado. Los datos son privados y no se comparten con otras organizaciones.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabName, element) {
+        // Hide all tabs
+        document.querySelectorAll('.tab-content').forEach(el => {
+            el.classList.add('hidden');
+            el.classList.remove('block');
+        });
+        
+        // Reset all tab buttons
+        document.querySelectorAll('.tab-btn').forEach(el => {
+            el.classList.remove('bg-[#f5c518]', 'text-black', 'border-transparent' , 'shadow-[-4px_-4px_0px_0px_rgba(0,0,0,0.2)]', 'z-10', 'border-t-2', 'border-x-2', 'border-[#e8e8e8]');
+            el.classList.add('text-[#a0a0b0]', 'border-transparent');
+            // Adding hover
+            el.classList.add('hover:text-[#e8e8e8]');
+        });
+        
+        // Show selected tab
+        const content = document.getElementById('tab-' + tabName);
+        if (content) {
+            content.classList.remove('hidden');
+            content.classList.add('block');
+        }
+        
+        // Activate button
+        if (element) {
+            element.classList.remove('text-[#a0a0b0]', 'border-transparent', 'hover:text-[#e8e8e8]');
+            element.classList.add('bg-[#f5c518]', 'text-black', 'border-[#e8e8e8]', 'shadow-[-4px_-4px_0px_0px_rgba(0,0,0,0.2)]', 'z-10', 'border-t-2', 'border-x-2');
+        }
+    }
+</script>
+{% endblock %}
